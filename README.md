@@ -15,6 +15,10 @@ npm run dev
 
 Open <http://127.0.0.1:5173>. The single development command starts the Express API and Vite frontend; Vite forwards `/api` requests to the API.
 
+### Production / Render
+
+For one Render Node.js web service, use `npm ci && npm run build` as the build command and `npm start` as the start command. Express serves the compiled frontend and API from the same origin, listening on `process.env.PORT` (with local port `3001` as fallback).
+
 Run the automated tests with:
 
 ```sh

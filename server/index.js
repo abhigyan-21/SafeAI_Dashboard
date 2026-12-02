@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import express from 'express';
 import {
   calculateDailySeries,
@@ -14,6 +15,10 @@ import { cleanData } from './cleanData.js';
 
 const app = express();
 const port = Number(process.env.PORT ?? 3001);
+const isProduction =
+  process.env.NODE_ENV === 'production' || process.argv.includes('--production');
+const frontendDirectory = fileURLToPath(new URL('../dist/', import.meta.url));
+const frontendEntry = fileURLToPath(new URL('../dist/index.html', import.meta.url));
 
 function loadDataset() {
   try {
@@ -127,6 +132,17 @@ app.get('/api/usage', (request, response) => {
   });
 });
 
-app.listen(port, '127.0.0.1', () => {
+if (isProduction) {
+  if (!existsSync(frontendEntry)) {
+    throw new Error('Production frontend build is missing. Run `npm run build` before starting.');
+  }
+
+  app.use(express.static(frontendDirectory));
+  app.get(/^(?!\/api(?:\/|$)).*/, (_request, response) => {
+    response.sendFile(frontendEntry);
+  });
+}
+
+app.listen(port, '0.0.0.0', () => {
   console.log(`ServicePulse API listening on http://127.0.0.1:${port}`);
 });
